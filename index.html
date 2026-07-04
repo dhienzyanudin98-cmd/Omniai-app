@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OmniAI — AI Pribadimu</title>
+    <meta name="theme-color" content="#0a0a12">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+    <style>
+        :root {
+            --c-violet: #8b5cf6;
+            --c-fuchsia: #ec4899;
+            --c-pink: #f472b6;
+            --c-cyan: #22d3ee;
+            --c-bg: #07070c;
+        }
+        * { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        html, body { background: var(--c-bg); overflow: hidden; }
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(139,92,246,0.05), transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(236,72,153,0.05), transparent 40%);
+        }
+
+        /* Animated aurora background */
+        .bg-mesh {
+            position: fixed; inset: -10%; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 45% at 18% 25%, rgba(129, 140, 248, 0.12), transparent),
+                radial-gradient(ellipse 55% 40% at 85% 15%, rgba(56, 189, 248, 0.07), transparent),
+                radial-gradient(ellipse 60% 45% at 80% 75%, rgba(167, 139, 250, 0.09), transparent),
+                radial-gradient(ellipse 50% 50% at 45% 100%, rgba(59, 130, 246, 0.07), transparent);
+            filter: blur(14px);
+            animation: meshDrift 18s ease-in-out infinite alternate;
+        }
+        @keyframes meshDrift {
+            0%   { transform: translate3d(0,0,0) scale(1); }
+            50%  { transform: translate3d(-1.5%, 1.5%, 0) scale(1.05); }
+            100% { transform: translate3d(1.5%, -1%, 0) scale(1.02); }
+        }
+        /* Subtle film-grain noise overlay for a premium, non-flat feel */
+        .bg-noise {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* Glass card */
+        .glass {
+            background: rgba(255, 255, 255, 0.035);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .glass-strong {
+            background: linear-gradient(180deg, rgba(20,18,32,0.92), rgba(10,9,16,0.92));
+            backdrop-filter: blur(28px) saturate(150%);
+            -webkit-backdrop-filter: blur(28px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(139,92,246,0.5), rgba(236,72,153,0.4)); border-radius: 10px; }
+
+        /* Message animations */
+        @keyframes msgIn { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .msg-in { animation: msgIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(129, 140, 248, 0.18), 0 0 0 1px rgba(255,255,255,0.06) inset; }
+            50% { box-shadow: 0 0 32px rgba(96, 165, 250, 0.22), 0 0 0 1px rgba(255,255,255,0.1) inset; }
+        }
+        .glow-pulse { animation: pulseGlow 3.2s ease-in-out infinite; }
+
+        /* Slow spinning gradient ring behind main logo */
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        .ring-spin { animation: spinSlow 8s linear infinite; }
+
+        /* Typing */
+        .typing-bounce { animation: bounce 1.4s infinite ease-in-out both; }
+        .typing-bounce:nth-child(1) { animation-delay: -0.32s; }
+        .typing-bounce:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-6px); opacity: 1; } }
+
+        /* Shimmer button */
+        .shimmer-btn {
+            background: linear-gradient(90deg, #818cf8, #38bdf8, #a78bfa, #818cf8);
+            background-size: 300% auto;
+            animation: shimmerMove 6s linear infinite;
+            box-shadow: 0 6px 18px -6px rgba(129, 140, 248, 0.4);
+            transition: box-shadow 0.25s ease, transform 0.15s ease;
+        }
+        .shimmer-btn:hover { box-shadow: 0 8px 22px -4px rgba(56, 189, 248, 0.4); }
+        .shimmer-btn:active { transform: scale(0.97); }
+        @keyframes shimmerMove { to { background-position: 300% center; } }
+
+        /* Input area */
+        .input-glow { transition: box-shadow 0.25s ease, border-color 0.25s ease; }
+        .input-glow:focus-within { box-shadow: 0 0 0 1.5px rgba(129, 140, 248, 0.3), 0 0 18px rgba(129, 140, 248, 0.12); border-color: rgba(129,140,248,0.35) !important; }
+
+        /* Sidebar slide */
+        .sidebar-enter { transform: translateX(-100%); }
+        .sidebar-enter-active { transform: translateX(0); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .sidebar-exit { transform: translateX(0); }
+        .sidebar-exit-active { transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* Mobile bottom sheet for attachments */
+        .bottom-sheet {
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 -20px 50px -10px rgba(129, 140, 248, 0.18);
+        }
+        .bottom-sheet.open { transform: translateY(0); }
+
+        /* Floating action button */
+        .fab {
+            box-shadow: 0 5px 18px -4px rgba(129, 140, 248, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .fab:hover:not(:disabled) { box-shadow: 0 6px 20px -2px rgba(56, 189, 248, 0.4); transform: translateY(-1px); }
+
+        /* Memory chip */
+        .memory-chip {
+            background: linear-gradient(135deg, rgba(129, 140, 248, 0.14), rgba(56, 189, 248, 0.08));
+            border: 1px solid rgba(129, 140, 248, 0.2);
+        }
+
+        /* Code block styling */
+        pre { background: #12111d; border-radius: 14px; padding: 14px; overflow-x: auto; margin: 10px 0; border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 4px 16px -4px rgba(0,0,0,0.4); }
+        code { font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.82em; }
+
+        /* Selection color */
+        ::selection { background: rgba(139, 92, 246, 0.35); color: white; }
+
+        /* Hide scrollbar on mobile */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Toast notification */
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .toast { animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 6px 24px -6px rgba(129,140,248,0.25); }
+
+        /* Avatar ring */
+        .avatar-ring { background: conic-gradient(from 0deg, #818cf8, #38bdf8, #a78bfa, #818cf8); }
+
+        /* Card lift on hover — used by quick-action & history cards */
+        .lift-hover { transition: transform 0.2s cubic-bezier(0.16,1,0.3,1), border-color 0.2s ease, background 0.2s ease; }
+        .lift-hover:hover { transform: translateY(-2px); }
+        .lift-hover:active { transform: translateY(0) scale(0.98); }
+
+        /* Gradient text helper */
+        .grad-text {
+            background: linear-gradient(90deg, #c7d2fe, #bae6fd, #ddd6fe);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        /* Safe-area padding for notched phones */
+        .safe-b { padding-bottom: env(safe-area-inset-bottom); }
+        .safe-t { padding-top: env(safe-area-inset-top); }
+    </style>
+</head>
+<body class="text-white h-[100dvh] w-screen">
+<div class="bg-mesh"></div>
+<div class="bg-noise"></div>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 safe-t safe-b">
+    <div class="w-full max-w-sm">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <div class="relative w-20 h-20 mx-auto mb-5">
+                <div class="absolute inset-[-6px] rounded-[28px] avatar-ring ring-spin opacity-70 blur-[2px]"></div>
+                <div class="relative w-20 h-20 rounded-3xl bg-gradient-to-br from-indigo-400 via-violet-400 to-sky-400 flex items-center justify-center text-3xl font-extrabold shadow-2xl glow-pulse"><svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-25 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(25 12 12)" opacity="0.65"/></svg></div>
+            </div>
+            <h1 class="text-3xl font-extrabold tracking-tight mb-1 grad-text">OmniAI</h1>
+            <p class="text-gray-400 text-sm">AI pribadi yang belajar darimu.<br>Tanpa API key. 100% gratis.</p>
+        </div>
+
+        <div class="glass-strong rounded-3xl p-6 shadow-2xl" style="box-shadow: 0 20px 60px -20px rgba(139,92,246,0.35), 0 0 0 1px rgba(255,255,255,0.04) inset;">
+            <!-- Tabs -->
+            <div class="flex mb-6 bg-white/5 rounded-2xl p-1">
+                <button onclick="switchAuth('login')" id="tabLogin" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white/10 text-white shadow-sm">Masuk</button>
+                <button onclick="switchAuth('register')" id="tabRegister" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-gray-500 hover:text-gray-300">Daftar</button>
+            </div>
+
+            <!-- Login -->
+            <div id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-xs text-gray-500 mb-1.5 font-medium ml-1">Email</label>
+                    <input type="email" id="loginEmail" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400/50 focus:bg-white/10 transition-all placeholder-gray-600" placeholder="kamu@email.com">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-xs text-gray-500 mb-1.5 font-medium ml-1">Password</label>
+                    <input type="password" id="loginPassword" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400/50 focus:bg-white/10 transition-all placeholder-gray-600" placeholder="••••••">
+                </div>
+                <button onclick="handleLogin()" class="w-full shimmer-btn text-white font-bold py-3.5 rounded-xl transition-all transform active:scale-95 shadow-lg">Masuk</button>
+            </div>
+
+            <!-- Register -->
+            <div id="registerForm" class="hidden">
+                <div class="mb-4">
+                    <label class="block text-xs text-gray-500 mb-1.5 font-medium ml-1">Nama</label>
+                    <input type="text" id="regName" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400/50 focus:bg-white/10 transition-all placeholder-gray-600" placeholder="Nama panggilan">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-xs text-gray-500 mb-1.5 font-medium ml-1">Email</label>
+                    <input type="email" id="regEmail" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400/50 focus:bg-white/10 transition-all placeholder-gray-600" placeholder="kamu@email.com">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-xs text-gray-500 mb-1.5 font-medium ml-1">Password</label>
+                    <input type="password" id="regPassword" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400/50 focus:bg-white/10 transition-all placeholder-gray-600" placeholder="Minimal 6 karakter">
+                </div>
+                <button onclick="handleRegister()" class="w-full shimmer-btn text-white font-bold py-3.5 rounded-xl transition-all transform active:scale-95 shadow-lg">Daftar Sekarang</button>
+            </div>
+        </div>
+
+        <p class="text-center mt-6 text-xs text-gray-600">Data tersimpan lokal di perangkat ini.<br>Tidak ada yang keluar dari sini.</p>
+    </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="mainApp" class="hidden h-[100dvh] flex relative z-10">
+
+    <!-- SIDEBAR (Desktop: visible, Mobile: overlay) -->
+    <aside id="sidebar" class="fixed lg:relative inset-y-0 left-0 w-72 glass-strong border-r border-white/5 flex flex-col z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 safe-t safe-b">
+        <!-- Header -->
+        <div class="p-4 border-b border-white/5">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-400 to-sky-400 flex items-center justify-center font-bold text-sm shadow-lg shadow-indigo-400/25"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-25 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(25 12 12)" opacity="0.65"/></svg></div>
+                <div class="flex-1 min-w-0">
+                    <h2 class="font-bold text-sm truncate grad-text">OmniAI</h2>
+                    <p id="userDisplay" class="text-xs text-gray-500 truncate"></p>
+                </div>
+                <button onclick="toggleSidebarMobile()" class="lg:hidden p-2 rounded-lg hover:bg-white/5 text-gray-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <button onclick="newChat()" class="w-full shimmer-btn text-white text-sm font-semibold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                Chat Baru
+            </button>
+        </div>
+
+        <!-- Chat History -->
+        <div class="flex-1 overflow-y-auto custom-scroll p-3">
+            <div class="text-[10px] text-gray-600 uppercase tracking-widest mb-2 px-2 font-semibold">Riwayat</div>
+            <div id="chatHistory" class="space-y-1"></div>
+        </div>
+
+        <!-- Bottom Actions -->
+        <div class="p-3 border-t border-white/5 space-y-1.5">
+            <!-- AI Status -->
+            <div id="modelStatus" class="text-xs px-3 py-2 rounded-xl bg-white/5 text-gray-400 flex items-center gap-2.5 border border-white/5">
+                <span class="relative flex h-2 w-2">
+                    <span id="statusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+                    <span id="statusDot" class="relative inline-flex rounded-full h-2 w-2 bg-yellow-500"></span>
+                </span>
+                <span id="statusText" class="flex-1">AI belum aktif</span>
+            </div>
+
+            <button onclick="loadAI()" id="loadAIBtn" class="lift-hover w-full text-xs py-2.5 rounded-xl transition-all font-medium border border-white/10 bg-white/5 hover:bg-white/10 hover:border-indigo-400/30 text-gray-300">
+                ⚡ Aktifkan AI Lokal
+            </button>
+
+            <button onclick="toggleSettings()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/5 text-sm text-gray-400 hover:text-white transition-all flex items-center gap-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Pengaturan
+            </button>
+            <button onclick="logout()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/5 text-sm text-gray-400 hover:text-red-400 transition-all flex items-center gap-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebarOverlay" onclick="toggleSidebarMobile()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <!-- MAIN CHAT AREA -->
+    <main class="flex-1 flex flex-col min-w-0 relative">
+        <!-- Mobile Header -->
+        <div class="lg:hidden flex items-center justify-between px-4 py-3 border-b border-white/5 bg-[#07070c]/80 backdrop-blur-xl sticky top-0 z-20 safe-t">
+            <button onclick="toggleSidebarMobile()" class="p-2 -ml-2 rounded-xl hover:bg-white/5 text-gray-400 active:scale-90 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-400 to-sky-400 flex items-center justify-center text-xs font-bold shadow-md shadow-indigo-400/30"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-25 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(25 12 12)" opacity="0.65"/></svg></div>
+                <span class="font-bold text-sm grad-text">OmniAI</span>
+            </div>
+            <div class="w-9"></div>
+        </div>
+
+        <!-- Messages -->
+        <div id="messagesArea" class="flex-1 overflow-y-auto custom-scroll p-4 pb-24 lg:pb-4 space-y-5">
+            <div id="welcomeMessage" class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
+                <div class="relative w-24 h-24 mb-6">
+                    <div class="absolute inset-[-6px] rounded-[32px] avatar-ring ring-spin opacity-60 blur-[3px]"></div>
+                    <div class="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-indigo-400 via-violet-400 to-sky-400 flex items-center justify-center text-4xl font-extrabold shadow-2xl glow-pulse"><svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-25 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(25 12 12)" opacity="0.65"/></svg></div>
+                </div>
+                <h2 class="text-2xl font-extrabold mb-2 tracking-tight">Halo, <span id="welcomeName" class="grad-text">kamu</span>!</h2>
+                <p class="text-gray-500 text-sm max-w-xs mb-8 leading-relaxed">OmniAI belajar dari setiap chat. Makin sering ngobrol, makin paham preferensimu.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-md w-full">
+                    <button onclick="quickAsk('Jelasin AI singkat')" class="lift-hover group p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-indigo-400/30 text-left text-sm text-gray-400 hover:text-white transition-all hover:bg-white/[0.06]">
+                        <div class="text-lg mb-1">💡</div> <span class="group-hover:text-violet-300 transition-colors">Jelasin AI singkat</span>
+                    </button>
+                    <button onclick="quickAsk('Bantu coding Python')" class="lift-hover group p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-sky-400/30 text-left text-sm text-gray-400 hover:text-white transition-all hover:bg-white/[0.06]">
+                        <div class="text-lg mb-1">💻</div> <span class="group-hover:text-fuchsia-300 transition-colors">Bantu coding Python</span>
+                    </button>
+                    <button onclick="quickAsk('Analisis file ini')" class="lift-hover group p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-emerald-500/30 text-left text-sm text-gray-400 hover:text-white transition-all hover:bg-white/[0.06]">
+                        <div class="text-lg mb-1">📄</div> <span class="group-hover:text-emerald-300 transition-colors">Analisis file ini</span>
+                    </button>
+                    <button onclick="quickAsk('Deskripsikan gambar')" class="lift-hover group p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-amber-500/30 text-left text-sm text-gray-400 hover:text-white transition-all hover:bg-white/[0.06]">
+                        <div class="text-lg mb-1">🖼️</div> <span class="group-hover:text-amber-300 transition-colors">Deskripsikan gambar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- INPUT AREA -->
+        <div class="absolute lg:relative bottom-0 left-0 right-0 border-t border-white/5 bg-[#07070c]/95 lg:bg-[#07070c]/60 backdrop-blur-xl p-3 lg:p-4 z-20 safe-b">
+            <!-- Memory hints -->
+            <div id="memoryHints" class="hidden mb-2 flex gap-2 overflow-x-auto no-scrollbar px-1"></div>
+
+            <!-- Attachment preview -->
+            <div id="attachmentPreview" class="hidden mb-2 flex flex-wrap gap-2 px-1"></div>
+
+            <div class="flex items-end gap-2 max-w-3xl mx-auto">
+                <div class="flex-1 relative input-glow rounded-2xl bg-white/[0.05] border border-white/[0.09] transition-all">
+                    <textarea id="chatInput" rows="1" class="w-full bg-transparent rounded-2xl px-4 py-3.5 pr-24 text-sm focus:outline-none resize-none max-h-28 placeholder-gray-600 text-white" placeholder="Tanya apa aja..." onkeydown="handleKeydown(event)" oninput="autoResize(this)"></textarea>
+                    <div class="absolute right-2 bottom-2 flex gap-1">
+                        <button onclick="showAttachmentSheet()" class="p-2 rounded-xl hover:bg-white/10 text-gray-500 hover:text-violet-400 transition-all active:scale-90">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <button onclick="sendMessage()" id="sendBtn" class="fab p-3.5 rounded-2xl bg-gradient-to-r from-indigo-400 to-sky-400 hover:from-indigo-300 hover:to-sky-300 text-white transition-all transform active:scale-90 disabled:opacity-40">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                </button>
+            </div>
+            <div class="text-center mt-2">
+                <p class="text-[10px] text-gray-700">OmniAI jalan di browser-mu. Data gak kemana-mana.</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ==================== ATTACHMENT BOTTOM SHEET (Mobile) ==================== -->
+<div id="attachmentSheet" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="hideAttachmentSheet()"></div>
+    <div class="absolute bottom-0 left-0 right-0 glass-strong rounded-t-3xl p-6 bottom-sheet safe-b" id="sheetContent">
+        <div class="w-12 h-1 bg-white/20 rounded-full mx-auto mb-6"></div>
+        <h3 class="text-lg font-bold mb-4">Upload</h3>
+        <div class="grid grid-cols-2 gap-3">
+            <button onclick="document.getElementById('fileInput').click(); hideAttachmentSheet()" class="lift-hover p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-indigo-400/30 transition-all flex flex-col items-center gap-2">
+                <div class="w-10 h-10 rounded-xl bg-indigo-400/20 flex items-center justify-center text-xl">📄</div>
+                <span class="text-sm font-medium">File Teks</span>
+                <span class="text-[10px] text-gray-500">.txt .py .js .json</span>
+            </button>
+            <button onclick="document.getElementById('imageInput').click(); hideAttachmentSheet()" class="lift-hover p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-sky-400/30 transition-all flex flex-col items-center gap-2">
+                <div class="w-10 h-10 rounded-xl bg-sky-400/20 flex items-center justify-center text-xl">🖼️</div>
+                <span class="text-sm font-medium">Gambar</span>
+                <span class="text-[10px] text-gray-500">JPG PNG WEBP</span>
+            </button>
+        </div>
+        <button onclick="hideAttachmentSheet()" class="w-full mt-4 py-3 rounded-xl bg-white/5 text-gray-400 text-sm font-medium hover:bg-white/10 transition-all">Batal</button>
+    </div>
+</div>
+
+<!-- ==================== SETTINGS MODAL ==================== -->
+<div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-end lg:items-center justify-center p-0 lg:p-4">
+    <div class="bg-[#0d0c16] border border-white/10 rounded-t-3xl lg:rounded-3xl w-full max-w-md max-h-[85vh] overflow-y-auto shadow-2xl safe-b" style="box-shadow: 0 30px 80px -20px rgba(139,92,246,0.3);">
+        <div class="p-5 border-b border-white/5 flex justify-between items-center sticky top-0 bg-[#0d0c16]/95 backdrop-blur-xl z-10">
+            <h3 class="text-lg font-bold grad-text">Pengaturan</h3>
+            <button onclick="toggleSettings()" class="p-2 rounded-xl hover:bg-white/5 text-gray-400 active:scale-90 transition-all"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+        </div>
+        <div class="p-5 space-y-6">
+            <div>
+                <h4 class="text-sm font-semibold mb-3 text-violet-400">Model AI</h4>
+                <select id="modelSelect" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400/50 transition-all">
+                    <option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 1B — Ringan & Cepat</option>
+                    <option value="Llama-3.2-3B-Instruct-q4f32_1-MLC">Llama 3.2 3B — Lebih Pintar</option>
+                    <option value="gemma-2b-it-q4f32_1-MLC">Gemma 2B — Google</option>
+                    <option value="Phi-3-mini-4k-instruct-q4f32_1-MLC">Phi-3 Mini — Microsoft</option>
+                </select>
+                <p class="text-[11px] text-gray-600 mt-2">Model di-download ke browser sekali saja. Bisa dipakai offline setelahnya.</p>
+            </div>
+
+            <div>
+                <h4 class="text-sm font-semibold mb-3 text-fuchsia-400">Memori AI</h4>
+                <div class="p-4 rounded-2xl memory-chip">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-gray-300">Fakta yang diingat</span>
+                        <span id="memoryCount" class="text-xs bg-indigo-400/25 text-indigo-200 px-2 py-0.5 rounded-full font-semibold">0</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-3">OmniAI belajar dari setiap chat dan mengingat preferensi, fakta, dan konteks tentangmu.</p>
+                    <button onclick="clearMemory()" class="text-xs text-red-400 hover:text-red-300 transition-colors">Reset memori</button>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-sm font-semibold mb-3 text-emerald-400">Data</h4>
+                <div class="space-y-2">
+                    <button onclick="exportData()" class="lift-hover w-full text-left px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 hover:border-emerald-500/30 text-sm transition-all flex items-center justify-between border border-white/5">
+                        <span class="flex items-center gap-2">💾 <span>Export Data</span></span>
+                        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    </button>
+                    <button onclick="document.getElementById('importFile').click()" class="lift-hover w-full text-left px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 hover:border-emerald-500/30 text-sm transition-all flex items-center justify-between border border-white/5">
+                        <span class="flex items-center gap-2">📁 <span>Import Data</span></span>
+                        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    </button>
+                    <button onclick="clearAllData()" class="lift-hover w-full text-left px-4 py-3 rounded-xl bg-red-500/5 hover:bg-red-500/10 text-red-400 text-sm transition-all flex items-center justify-between border border-red-500/10">
+                        <span class="flex items-center gap-2">🗑️ <span>Hapus Semua Data</span></span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center pt-2">
+                <p class="text-[10px] text-gray-700">OmniAI v2.0 — 100% lokal, 100% private</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- ==================== HIDDEN INPUTS ==================== -->
+<input type="file" id="fileInput" class="hidden" accept=".txt,.md,.json,.csv,.js,.py,.html,.css,.java,.cpp,.c,.rs,.go,.php,.xml,.yaml,.yml,.log" onchange="handleFileUpload(event)">
+<input type="file" id="imageInput" class="hidden" accept="image/*" onchange="handleImageUpload(event)">
+<input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(event)">
+
+<!-- ==================== WEBLLM ==================== -->
+<script type="module">
+    import * as webllm from 'https://esm.run/@mlc-ai/web-llm';
+    window.webllm = webllm;
+</script>
+
+<script>
+// ==================== STATE ====================
+let currentUser = null;
+let currentConversationId = null;
+let conversations = {};
+let attachments = [];
+let aiEngine = null;
+let isAILoading = false;
+let messageHistory = [];
+let userMemory = {}; // Learning memory per user
+let askedQuestions = new Set(); // Track asked questions to avoid repetition
+
+const DB_KEY = 'omniai_v2_db';
+
+function getDB() {
+    const data = localStorage.getItem(DB_KEY);
+    return data ? JSON.parse(data) : { users: {}, conversations: {}, memories: {} };
+}
+
+function saveDB(db) {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+// ==================== MEMORY / LEARNING SYSTEM ====================
+function getMemory() {
+    const db = getDB();
+    return db.memories[currentUser] || { facts: [], preferences: [], topics: [] };
+}
+
+function saveMemory(memory) {
+    const db = getDB();
+    db.memories[currentUser] = memory;
+    saveDB(db);
+    updateMemoryUI();
+}
+
+function extractFacts(text) {
+    const facts = [];
+    const lower = text.toLowerCase();
+
+    // Extract preferences
+    if (lower.includes('suka') || lower.includes('prefer') || lower.includes('favorite') || lower.includes('favorit')) {
+        facts.push({ type: 'preference', text: text, timestamp: Date.now() });
+    }
+    // Extract personal info
+    if (lower.includes('nama saya') || lower.includes('saya kerja') || lower.includes('saya dari') || lower.includes('umur saya') || lower.includes('saya adalah')) {
+        facts.push({ type: 'personal', text: text, timestamp: Date.now() });
+    }
+    // Extract topics of interest
+    if (lower.includes('belajar') || lower.includes('tertarik') || lower.includes('hobi') || lower.includes('minat')) {
+        facts.push({ type: 'topic', text: text, timestamp: Date.now() });
+    }
+
+    return facts;
+}
+
+function buildMemoryContext() {
+    const memory = getMemory();
+    if (memory.facts.length === 0 && memory.preferences.length === 0 && memory.topics.length === 0) return '';
+
+    let context = '\n\n[INGATAN TENTANG USER]\n';
+    memory.facts.forEach(f => context += `- ${f.text}\n`);
+    memory.preferences.forEach(f => context += `- ${f.text}\n`);
+    memory.topics.forEach(f => context += `- ${f.text}\n`);
+    return context;
+}
+
+function updateMemoryUI() {
+    const memory = getMemory();
+    const count = memory.facts.length + memory.preferences.length + memory.topics.length;
+    const el = document.getElementById('memoryCount');
+    if (el) el.textContent = count;
+}
+
+function clearMemory() {
+    if (!confirm('Hapus semua memori AI tentangmu?')) return;
+    saveMemory({ facts: [], preferences: [], topics: [] });
+    showToast('Memori di-reset');
+}
+
+// ==================== AUTH ====================
+function switchAuth(mode) {
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+
+    if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        tabLogin.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white/10 text-white shadow-sm';
+        tabRegister.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-gray-500 hover:text-gray-300';
+    } else {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        tabRegister.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white/10 text-white shadow-sm';
+        tabLogin.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-gray-500 hover:text-gray-300';
+    }
+}
+
+function handleRegister() {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const password = document.getElementById('regPassword').value;
+
+    if (!name || !email || !password) { showToast('Isi semua field dulu'); return; }
+    if (password.length < 6) { showToast('Password minimal 6 karakter'); return; }
+    if (!email.includes('@')) { showToast('Email-nya kurang valid'); return; }
+
+    const db = getDB();
+    if (db.users[email]) { showToast('Email udah terdaftar nih'); return; }
+
+    db.users[email] = { name, email, password, createdAt: Date.now() };
+    saveDB(db);
+    showToast('Berhasil daftar! Yuk masuk');
+    switchAuth('login');
+    document.getElementById('loginEmail').value = email;
+}
+
+function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const password = document.getElementById('loginPassword').value;
+
+    const db = getDB();
+    const user = db.users[email];
+
+    if (!user || user.password !== password) { showToast('Email atau password salah'); return; }
+
+    currentUser = email;
+    conversations = db.conversations[email] || {};
+    userMemory = db.memories[email] || { facts: [], preferences: [], topics: [] };
+
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    document.getElementById('userDisplay').textContent = user.name;
+    document.getElementById('welcomeName').textContent = user.name;
+    updateMemoryUI();
+    renderChatHistory();
+
+    const ids = Object.keys(conversations);
+    if (ids.length > 0) loadConversation(ids[0]);
+    else newChat();
+}
+
+function logout() {
+    currentUser = null;
+    currentConversationId = null;
+    conversations = {};
+    aiEngine = null;
+    askedQuestions.clear();
+    document.getElementById('mainApp').classList.add('hidden');
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+}
+
+// ==================== CHAT MANAGEMENT ====================
+function newChat() {
+    const id = 'chat_' + Date.now();
+    const title = 'Chat ' + (Object.keys(conversations).length + 1);
+    conversations[id] = { id, title, messages: [], createdAt: Date.now() };
+    saveConversations();
+    loadConversation(id);
+    renderChatHistory();
+    if (window.innerWidth < 1024) toggleSidebarMobile();
+}
+
+function loadConversation(id) {
+    currentConversationId = id;
+    const conv = conversations[id];
+    if (!conv) return;
+
+    const area = document.getElementById('messagesArea');
+    area.innerHTML = '';
+
+    if (conv.messages.length === 0) {
+        area.innerHTML = `
+            <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
+                <div class="relative w-24 h-24 mb-6">
+                    <div class="absolute inset-[-6px] rounded-[32px] avatar-ring ring-spin opacity-60 blur-[3px]"></div>
+                    <div class="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-indigo-400 via-violet-400 to-sky-400 flex items-center justify-center text-4xl font-extrabold shadow-2xl glow-pulse"><svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-25 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(25 12 12)" opacity="0.65"/></svg></div>
+                </div>
+                <h2 class="text-2xl font-extrabold mb-2 tracking-tight">Chat Baru</h2>
+                <p class="text-gray-500 text-sm">Mulai ngobrol atau upload file.</p>
+            </div>
+        `;
+    } else {
+        conv.messages.forEach(msg => renderMessage(msg, false));
+    }
+
+    messageHistory = conv.messages.map(m => ({ role: m.role, content: m.content }));
+    renderChatHistory();
+    scrollToBottom();
+    if (window.innerWidth < 1024) toggleSidebarMobile();
+}
+
+function saveConversations() {
+    const db = getDB();
+    db.conversations[currentUser] = conversations;
+    saveDB(db);
+}
+
+function renderChatHistory() {
+    const container = document.getElementById('chatHistory');
+    const ids = Object.keys(conversations).sort((a, b) => conversations[b].createdAt - conversations[a].createdAt);
+
+    container.innerHTML = ids.map(id => {
+        const conv = conversations[id];
+        const isActive = id === currentConversationId;
+        const lastMsg = conv.messages[conv.messages.length - 1];
+        const preview = lastMsg ? (lastMsg.content.substring(0, 35) + (lastMsg.content.length > 35 ? '...' : '')) : 'Chat kosong';
+
+        return `
+            <div onclick="loadConversation('${id}')" class="lift-hover group cursor-pointer px-3 py-2.5 rounded-xl ${isActive ? 'bg-gradient-to-r from-indigo-400/15 to-sky-400/10 border border-indigo-400/25' : 'hover:bg-white/5 border border-transparent'} transition-all">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-medium truncate ${isActive ? 'text-violet-300' : 'text-gray-300'}">${conv.title}</span>
+                    <button onclick="event.stopPropagation(); deleteChat('${id}')" class="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-red-500/20 text-gray-500 hover:text-red-400 transition-all flex-shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </div>
+                <p class="text-[11px] text-gray-600 truncate mt-0.5">${preview}</p>
+            </div>
+        `;
+    }).join('');
+}
+
+function deleteChat(id) {
+    if (!confirm('Hapus chat ini?')) return;
+    delete conversations[id];
+    saveConversations();
+    if (currentConversationId === id) {
+        const remaining = Object.keys(conversations);
+        if (remaining.length > 0) loadConversation(remaining[0]);
+        else newChat();
+    }
+    renderChatHistory();
+}
+
+// ==================== MESSAGE RENDERING ====================
+function renderMessage(msg, animate = true) {
+    const area = document.getElementById('messagesArea');
+    const isUser = msg.role === 'user';
+
+    const welcome = document.getElementById('welcomeMessage');
+    if (welcome) welcome.remove();
+
+    const div = document.createElement('div');
+    div.className = `flex gap-3 ${isUser ? 'flex-row-reverse' : ''} ${animate ? 'msg-in' : ''}`;
+
+    const avatar = isUser 
+        ? `<div class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-xs font-bold flex-shrink-0 border border-white/10 shadow-md">${getDB().users[currentUser].name.charAt(0).toUpperCase()}</div>`
+        : `<div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-sky-400 flex items-center justify-center text-xs font-bold flex-shrink-0 shadow-lg shadow-indigo-400/25"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-25 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(25 12 12)" opacity="0.65"/></svg></div>`;
+
+    let content = msg.content;
+    if (!isUser) content = marked.parse(content);
+
+    let attachmentsHtml = '';
+    if (msg.attachments && msg.attachments.length > 0) {
+        attachmentsHtml = '<div class="flex flex-wrap gap-2 mt-2.5">' + msg.attachments.map(att => {
+            if (att.type === 'image') {
+                return `<div class="relative group"><img src="${att.data}" class="h-20 w-20 object-cover rounded-xl border border-white/10 cursor-pointer hover:border-indigo-400/50 transition-all" onclick="window.open('${att.data}')"></div>`;
+            } else {
+                return `<div class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs flex items-center gap-2"><svg class="w-3.5 h-3.5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg><span class="truncate max-w-[120px]">${att.name}</span></div>`;
+            }
+        }).join('') + '</div>';
+    }
+
+    div.innerHTML = `
+        ${avatar}
+        <div class="flex-1 ${isUser ? 'text-right' : ''} min-w-0">
+            <div class="inline-block max-w-[90%] ${isUser ? 'bg-gradient-to-br from-indigo-400 to-sky-400 text-white shadow-lg shadow-indigo-400/25' : 'bg-white/[0.05] text-gray-100'} rounded-2xl px-4 py-3 text-sm leading-relaxed border ${isUser ? 'border-indigo-300/25' : 'border-white/[0.07]'} text-left">
+                ${isUser ? `<div class="whitespace-pre-wrap break-words">${escapeHtml(content)}</div>` : `<div class="prose prose-invert max-w-none prose-sm">${content}</div>`}
+                ${attachmentsHtml}
+            </div>
+            <div class="text-[10px] text-gray-600 mt-1 px-1">${new Date(msg.timestamp).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})}</div>
+        </div>
+    `;
+
+    area.appendChild(div);
+    if (!isUser) hljs.highlightAll();
+    scrollToBottom();
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function scrollToBottom() {
+    const area = document.getElementById('messagesArea');
+    area.scrollTop = area.scrollHeight;
+}
+
+// ==================== INPUT ====================
+function autoResize(textarea) {
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+}
+
+function handleKeydown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+}
+
+function quickAsk(text) {
+    const input = document.getElementById('chatInput');
+    input.value = text;
+    input.focus();
+    autoResize(input);
+    sendMessage();
+}
+
+// ==================== ATTACHMENTS ====================
+function showAttachmentSheet() {
+    document.getElementById('attachmentSheet').classList.remove('hidden');
+    setTimeout(() => document.getElementById('sheetContent').classList.add('open'), 10);
+}
+
+function hideAttachmentSheet() {
+    document.getElementById('sheetContent').classList.remove('open');
+    setTimeout(() => document.getElementById('attachmentSheet').classList.add('hidden'), 300);
+}
+
+function handleFileUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        attachments.push({ type: 'file', name: file.name, data: event.target.result, mime: file.type });
+        renderAttachments();
+        showToast(`File ${file.name} siap`);
+    };
+    reader.readAsText(file);
+}
+
+function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        attachments.push({ type: 'image', name: file.name, data: event.target.result, mime: file.type });
+        renderAttachments();
+        showToast('Gambar siap diupload');
+    };
+    reader.readAsDataURL(file);
+}
+
+function renderAttachments() {
+    const container = document.getElementById('attachmentPreview');
+    if (attachments.length === 0) { container.classList.add('hidden'); return; }
+    container.classList.remove('hidden');
+    container.innerHTML = attachments.map((att, idx) => {
+        if (att.type === 'image') {
+            return `<div class="relative group"><img src="${att.data}" class="h-14 w-14 object-cover rounded-xl border border-white/10 shadow-md"><button onclick="removeAttachment(${idx})" class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 rounded-full text-white text-xs flex items-center justify-center shadow-lg">×</button></div>`;
+        } else {
+            return `<div class="relative group px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs flex items-center gap-2"><svg class="w-3.5 h-3.5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg><span class="truncate max-w-[100px]">${att.name}</span><button onclick="removeAttachment(${idx})" class="ml-1 text-red-400 hover:text-red-300 font-bold">×</button></div>`;
+        }
+    }).join('');
+}
+
+function removeAttachment(idx) {
+    attachments.splice(idx, 1);
+    renderAttachments();
+}
+
+// ==================== AI ENGINE ====================
+async function loadAI() {
+    if (isAILoading) return;
+    if (!window.webllm) { showToast('Library AI belum siap, tunggu bentar ya'); return; }
+
+    isAILoading = true;
+    const btn = document.getElementById('loadAIBtn');
+    const statusText = document.getElementById('statusText');
+    const statusDot = document.getElementById('statusDot');
+    const statusPing = document.getElementById('statusPing');
+
+    btn.textContent = '⏳ Download model...';
+    btn.disabled = true;
+    statusText.textContent = 'Loading model...';
+    statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-yellow-500';
+
+    try {
+        const model = document.getElementById('modelSelect').value;
+
+        const initProgressCallback = (report) => {
+            const pct = Math.round(report.progress * 100);
+            btn.textContent = `⏳ Download: ${pct}%`;
+        };
+
+        aiEngine = await window.webllm.CreateMLCEngine(model, {
+            initProgressCallback,
+            logLevel: 'INFO'
+        });
+
+        statusText.textContent = 'AI online';
+        statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
+        statusPing.classList.add('hidden');
+        btn.textContent = '✅ AI aktif';
+        btn.classList.add('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20');
+        showToast('AI siap! Bisa tanya apa aja');
+
+    } catch (err) {
+        console.error(err);
+        statusText.textContent = 'AI error';
+        statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-red-500';
+        btn.textContent = '❌ Gagal (coba lagi)';
+        btn.disabled = false;
+        showToast('Gagal load AI. Mode fallback aktif.');
+    }
+
+    isAILoading = false;
+}
+
+// ==================== SEND MESSAGE ====================
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text && attachments.length === 0) return;
+
+    // Check for repeated questions
+    const questionKey = text.toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 50);
+    const isRepeated = askedQuestions.has(questionKey) && questionKey.length > 10;
+
+    if (!currentConversationId) newChat();
+
+    let fullContent = text;
+    const msgAttachments = [...attachments];
+
+    if (attachments.length > 0) {
+        const fileTexts = attachments.filter(a => a.type === 'file').map(a => `\n\n[File: ${a.name}]\n${a.data}`).join('');
+        if (fileTexts) fullContent += fileTexts;
+    }
+
+    const userMsg = { role: 'user', content: text || 'Lihat attachment', attachments: msgAttachments, timestamp: Date.now() };
+    conversations[currentConversationId].messages.push(userMsg);
+    saveConversations();
+    renderMessage(userMsg);
+
+    input.value = '';
+    input.style.height = 'auto';
+    attachments = [];
+    renderAttachments();
+
+    // Extract and save facts
+    const facts = extractFacts(text);
+    if (facts.length > 0) {
+        const memory = getMemory();
+        facts.forEach(f => {
+            if (f.type === 'preference') memory.preferences.push(f);
+            else if (f.type === 'personal') memory.facts.push(f);
+            else memory.topics.push(f);
+        });
+        // Keep only last 20 of each type
+        memory.preferences = memory.preferences.slice(-20);
+        memory.facts = memory.facts.slice(-20);
+        memory.topics = memory.topics.slice(-20);
+        saveMemory(memory);
+    }
+
+    askedQuestions.add(questionKey);
+
+    showTyping();
+
+    try {
+        let response;
+
+        if (aiEngine) {
+            const memoryContext = buildMemoryContext();
+            const repetitionNote = isRepeated ? '\n\n[CATATAN: User pernah nanya ini sebelumnya. Jangan ulang jawaban yang sama. Kasih perspektif baru atau tambahan info.]' : '';
+
+            const messages = [
+                { role: 'system', content: `Kamu adalah OmniAI, asisten AI yang santai, to the point, dan paham banget sama user. Gaya bahasa: casual Indonesia, gak bertele-tele, langsung ke inti. Jangan pernah ulang jawaban yang sama. Kalau user nanya hal yang pernah ditanya, kasih perspektif baru atau tambahan. ${memoryContext}${repetitionNote}` },
+                ...messageHistory.slice(-8),
+                { role: 'user', content: fullContent }
+            ];
+
+            const reply = await aiEngine.chat.completions.create({ messages, stream: true });
+            response = '';
+            for await (const chunk of reply) {
+                const content = chunk.choices[0]?.delta?.content || '';
+                response += content;
+                updateLastMessage(response);
+            }
+        } else {
+            await new Promise(r => setTimeout(r, 800 + Math.random() * 600));
+            response = generateFallbackResponse(text, msgAttachments, isRepeated);
+        }
+
+        hideTyping();
+
+        const assistantMsg = { role: 'assistant', content: response, timestamp: Date.now() };
+        conversations[currentConversationId].messages.push(assistantMsg);
+        saveConversations();
+        messageHistory.push({ role: 'user', content: fullContent });
+        messageHistory.push({ role: 'assistant', content: response });
+
+        const area = document.getElementById('messagesArea');
+        if (area.lastElementChild) area.lastElementChild.remove();
+        renderMessage(assistantMsg);
+        renderChatHistory();
+
+    } catch (err) {
+        hideTyping();
+        console.error(err);
+        const errorMsg = { role: 'assistant', content: 'Ups, ada error nih. Coba aktifin AI lokal dulu ya.', timestamp: Date.now() };
+        conversations[currentConversationId].messages.push(errorMsg);
+        saveConversations();
+        renderMessage(errorMsg);
+    }
+}
+
+function showTyping() {
+    const area = document.getElementById('messagesArea');
+    const div = document.createElement('div');
+    div.id = 'typingIndicator';
+    div.className = 'msg-in flex gap-3';
+    div.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-sky-400 flex items-center justify-center text-xs font-bold flex-shrink-0 shadow-lg shadow-indigo-400/25"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-25 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(25 12 12)" opacity="0.65"/></svg></div>
+        <div class="bg-white/[0.05] border border-white/[0.07] rounded-2xl px-4 py-3">
+            <div class="flex gap-1.5 items-center h-5">
+                <div class="w-2 h-2 bg-violet-400 rounded-full typing-bounce"></div>
+                <div class="w-2 h-2 bg-fuchsia-400 rounded-full typing-bounce"></div>
+                <div class="w-2 h-2 bg-cyan-400 rounded-full typing-bounce"></div>
+            </div>
+        </div>
+    `;
+    area.appendChild(div);
+    scrollToBottom();
+}
+
+function hideTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+}
+
+function updateLastMessage(text) {
+    const area = document.getElementById('messagesArea');
+    let typing = document.getElementById('typingIndicator');
+    if (typing) {
+        typing.innerHTML = `
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-sky-400 flex items-center justify-center text-xs font-bold flex-shrink-0 shadow-lg shadow-indigo-400/25"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-25 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(25 12 12)" opacity="0.65"/></svg></div>
+            <div class="flex-1 min-w-0">
+                <div class="inline-block max-w-[90%] bg-white/[0.05] text-gray-100 rounded-2xl px-4 py-3 text-sm leading-relaxed border border-white/[0.07] text-left">
+                    <div class="prose prose-invert max-w-none prose-sm">${marked.parse(text)}</div>
+                </div>
+            </div>
+        `;
+        scrollToBottom();
+    }
+}
+
+function generateFallbackResponse(text, attachments, isRepeated) {
+    const lower = text.toLowerCase();
+
+    if (isRepeated) {
+        return 'Eh, ini pertanyaan yang pernah kamu tanyain sebelumnya ya? Biar gak repetitif, aku kasih info tambahan aja.\n\nKalau mau analisis lebih dalam, aktifin AI lokal di sidebar. Modelnya gratis dan jalan di browser-mu sendiri. Ada yang mau ditanyain lagi?';
+    }
+
+    if (attachments.some(a => a.type === 'image')) {
+        return 'Gambar udah aku terima! Sayangnya mode fallback gak bisa analisis visual.\n\nAktifin AI lokal di sidebar biar bisa deskripsiin gambar, baca teks di gambar, sampe analisis detail visual. Cuma download sekali, abis itu bisa dipake offline.';
+    }
+
+    if (attachments.some(a => a.type === 'file')) {
+        const file = attachments.find(a => a.type === 'file');
+        return `File **${file.name}** udah kebaca. Isinya ${file.data.length} karakter.\n\nBuat analisis mendalam, aktifin AI lokal ya. Nanti bisa nge-extract data, ngeringkas, sampe nge-convert format. Cuma sekali download, abis itu jalan offline.`;
+    }
+
+    if (lower.includes('halo') || lower.includes('hi') || lower.includes('hey')) {
+        return 'Halo! OmniAI di sini.\n\nAku lagi mode fallback nih — AI lokal belum aktif. Buat jawaban yang lebih cerdas dan kontekstual, aktifin tombol **"Aktifkan AI Lokal"** di sidebar.\n\nAda yang bisa aku bantu?';
+    }
+
+    if (lower.includes('kode') || lower.includes('code') || lower.includes('program') || lower.includes('script')) {
+        return 'Bisa bantu coding! Tapi aktifin AI lokal dulu biar hasilnya maksimal.\n\nNanti aku bisa nulis kode Python, JS, C++, debug error, sampe jelasin algoritma kompleks. Cuma download model (~600MB), abis itu jalan offline.\n\nMau aktifin sekarang?';
+    }
+
+    if (lower.includes('terima kasih') || lower.includes('thanks') || lower.includes('makasih')) {
+        return 'Sama-sama! Senang bisa bantu. Kalau ada yang lain, langsung aja tanya. Jangan lupa aktifin AI lokal buat pengalaman yang lebih oke 👍';
+    }
+
+    return `Oke, soal *"${text}"* —\n\nAku lagi mode fallback karena AI lokal belum diaktifin. Mode ini terbatas, jadi jawabanku gak se-deep kalau AI-nya aktif.\n\n**Cara aktifin:** Tekan tombol **"Aktifkan AI Lokal"** di sidebar kiri. Model AI di-download ke browser-mu (gak keluar perangkat), abis itu bisa dipake offline.\n\nMau coba aktifin?`;
+}
+
+// ==================== SETTINGS ====================
+function toggleSettings() {
+    const modal = document.getElementById('settingsModal');
+    modal.classList.toggle('hidden');
+}
+
+function exportData() {
+    const db = getDB();
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `omniai_backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Data di-export');
+}
+
+function importData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        try {
+            const data = JSON.parse(event.target.result);
+            if (data.users && data.conversations) {
+                localStorage.setItem(DB_KEY, JSON.stringify(data));
+                showToast('Data di-import! Reloading...');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast('Format file salah');
+            }
+        } catch { showToast('Gagal baca file'); }
+    };
+    reader.readAsText(file);
+}
+
+function clearAllData() {
+    if (!confirm('Semua data bakal ilang permanen. Yakin?')) return;
+    localStorage.removeItem(DB_KEY);
+    showToast('Data dihapus. Reloading...');
+    setTimeout(() => location.reload(), 1000);
+}
+
+// ==================== TOAST ====================
+function showToast(message) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast px-4 py-2.5 rounded-xl bg-white/10 backdrop-blur-xl border border-white/15 text-sm text-white shadow-2xl pointer-events-auto';
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(-10px)'; toast.style.transition = 'all 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// ==================== UI HELPERS ====================
+function toggleSidebarMobile() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const isOpen = !sidebar.classList.contains('-translate-x-full');
+
+    if (isOpen) {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+    } else {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+    }
+}
+
+// Drag & drop
+document.body.addEventListener('dragover', (e) => { e.preventDefault(); });
+document.body.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        if (files[0].type.startsWith('image/')) handleImageUpload({ target: { files: [files[0]] } });
+        else handleFileUpload({ target: { files: [files[0]] } });
+    }
+});
+
+// Auto-login check
+window.addEventListener('load', () => {
+    // Check if already logged in (could add remember me here)
+});
+</script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
